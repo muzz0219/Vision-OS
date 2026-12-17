@@ -48,6 +48,15 @@ internal fun LinearLayout.placeRows(shell: Shell, changed: () -> Unit) {
             }
         }
     }
+    // Day / Night for the chosen place: night is real dark, same place.
+    row(height = context.px(46)) {
+        key(if (!settings.nightMode) "● Day" else "Day", tint = if (!settings.nightMode) ACTIVE else 0xFFFFFF) {
+            settings.nightMode = false; settings.passthrough = false; shell.settingsChanged(); changed()
+        }
+        key(if (settings.nightMode) "● Night" else "Night", tint = if (settings.nightMode) ACTIVE else 0xFFFFFF) {
+            settings.nightMode = true; settings.passthrough = false; shell.settingsChanged(); changed()
+        }
+    }
     row(height = context.px(46)) { key(context.getString(R.string.photo_place)) { shell.pickPhotoPlace() } }
 }
 

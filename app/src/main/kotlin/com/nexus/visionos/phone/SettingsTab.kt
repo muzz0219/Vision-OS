@@ -143,6 +143,7 @@ private fun MainActivity.categories(): List<Category> {
         Category(R.string.set_look, listOf(
             flag(R.string.set_camera_view, R.string.set_camera_view_note, { xr.passthrough }) { xr.passthrough = it },
             choice(R.string.set_place, { strings(R.array.scenes).take(Places.count(this)) }, { xr.scene }) { xr.scene = it },
+            flag(R.string.set_night, R.string.set_night_note, { xr.nightMode }) { xr.nightMode = it },
             choice(R.string.set_dim, { strings(R.array.set_dim_levels) }, { nearest(dims, xr.dim) }) { xr.dim = dims[it] },
             choice(R.string.set_glass, { strings(R.array.glass_levels) }, { xr.quality }) { xr.quality = it },
             link(R.string.photo_place, R.string.set_photo_note) { pickPhotoPlace() },

@@ -6,25 +6,27 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import java.io.File
 
-/** Virtual places: real 360° panoramas (Poly Haven, CC0), a cinema hall, then the user's own photo. */
+/** Virtual places: real 360° panoramas, each with a day and a real-dark night version. */
 object Places {
-    const val BUILT_IN = 12
+    /** Environments with a day/night pair, then the cinema hall, then the user's own photo. */
+    const val ENVIRONMENTS = 14
+    const val CINEMA = ENVIRONMENTS
+    const val BUILT_IN = ENVIRONMENTS + 1
     const val PHOTO = BUILT_IN
-    /**
-     * Scene index -> bundled 4096x2048 panorama asset (Poly Haven CC0, from 8K originals).
-     * Day: sunset, lake, beach, forest, alps, venice. Night: night, lake night, moonlit, city.
-     * Index 11 (cinema) is drawn, not photographed.
-     */
+    /** Scene index -> bundled panorama base name; the file is "<base>_day.jpg" or "<base>_night.jpg". */
     val PANORAMAS = mapOf(
-        0 to "scenes/sunset.jpg", 1 to "scenes/night.jpg", 2 to "scenes/lake.jpg",
-        3 to "scenes/beach.jpg", 4 to "scenes/room.jpg", 5 to "scenes/forest.jpg",
-        6 to "scenes/alps.jpg", 7 to "scenes/venice.jpg", 8 to "scenes/lake_night.jpg",
-        9 to "scenes/moonlit.jpg", 10 to "scenes/city_night.jpg"
+        0 to "swiss_spring", 1 to "swiss_peaks", 2 to "alpine_lake", 3 to "alpine_meadow",
+        4 to "beach", 5 to "venice", 6 to "times_square", 7 to "dubai", 8 to "city",
+        9 to "forest", 10 to "canyon", 11 to "room", 12 to "universe", 13 to "ebenalp"
     )
-    const val CINEMA = 11
+    /** One number for a place in one mode, so a day picture is never shown for night. */
+    fun key(scene: Int, night: Boolean) = scene * 2 + if (night) 1 else 0
 
-    fun loadBuiltIn(context: Context, scene: Int): Bitmap? =
-        PANORAMAS[scene]?.let { runCatching { context.assets.open(it).use(BitmapFactory::decodeStream) }.getOrNull() }
+    fun loadBuiltIn(context: Context, scene: Int, night: Boolean): Bitmap? =
+        PANORAMAS[scene]?.let { base ->
+            val file = "scenes/" + base + if (night) "_night.jpg" else "_day.jpg"
+            runCatching { context.assets.open(file).use(BitmapFactory::decodeStream) }.getOrNull()
+        }
     private const val WIDTH = 4096
 
     private fun file(context: Context) = File(context.filesDir, "panorama.jpg")

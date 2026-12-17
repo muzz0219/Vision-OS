@@ -83,6 +83,8 @@
     <string name="set_camera_view">Show the camera view</string>
     <string name="set_camera_view_note">Off shows a virtual place instead</string>
     <string name="set_place">Virtual place</string>
+    <string name="set_night">Night mode</string>
+    <string name="set_night_note">Real dark night version of the chosen place</string>
     <string name="set_dim">Dim the surroundings</string>
     <string name="set_glass">Glass effect</string>
     <string name="set_windows">Windows</string>

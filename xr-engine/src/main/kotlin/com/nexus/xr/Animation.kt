@@ -74,6 +74,13 @@ class WindowAnimator {
                 s.yaw.step(yawTarget, step, omega); s.pitch.step(if (leaving) t.pitch - 0.05f else t.pitch, step, omega)
                 s.distance.step(t.distance, step, omega); s.scale.step(scaleTarget, step, omega)
                 s.alpha.step(alphaTarget, step, omega)
+                // Settled means settled: snap the last fraction so a left window never creeps.
+                if (!leaving && abs(s.yaw.value - yawTarget) < 0.0015f && abs(s.pitch.value - t.pitch) < 0.0015f &&
+                    abs(s.distance.value - t.distance) < 0.002f && abs(s.scale.value - scaleTarget) < 0.002f
+                ) {
+                    s.yaw.snap(yawTarget); s.pitch.snap(t.pitch); s.distance.snap(t.distance); s.scale.snap(scaleTarget)
+                    s.slideX.snap(t.nudge.x); s.slideY.snap(t.nudge.y); s.slideZ.snap(t.nudge.z)
+                }
             }
             if (leaving && s.alpha.value < 0.03f) {
                 iterator.remove()

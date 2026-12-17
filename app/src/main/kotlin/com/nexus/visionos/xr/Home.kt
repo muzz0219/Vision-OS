@@ -254,6 +254,7 @@ internal fun settingsApp(context: Context, shell: Shell): SpatialApp {
         row(height = context.px(56)) {
             option({ context.getString(if (settings.passthrough) R.string.env_camera else R.string.env_virtual) }) { settings.passthrough = !settings.passthrough }
             option({ named(R.string.scene, choice(R.array.scenes, settings.scene)) }) { settings.scene = Places.next(context, settings.scene) }
+            option({ if (settings.nightMode) "Night" else "Day" }) { settings.nightMode = !settings.nightMode; settings.passthrough = false }
             option({ named(R.string.ctl_glass, choice(R.array.glass_levels, settings.quality)) }) { settings.quality = (settings.quality + 1) % 3 }
         }
         row(height = context.px(52)) { key(context.getString(R.string.photo_place)) { shell.pickPhotoPlace() } }

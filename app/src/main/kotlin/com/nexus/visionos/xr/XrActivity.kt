@@ -1071,11 +1071,13 @@ class XrActivity : ComponentActivity(), Shell, InteractionListener, AirActions {
         val cinema = shown.any { it.window.curved }
         // Changing place dips to dark, and the swap happens while it is dark.
         val (place, darkness) = placeFade.update(settings.scene, now, still)
-        if (place in Places.PANORAMAS && renderer.sceneLoaded != place && loadingScene != place) {
-            loadingScene = place
+        val placeKey = Places.key(place, settings.nightMode)
+        if (place in Places.PANORAMAS && renderer.sceneLoaded != placeKey && loadingScene != placeKey) {
+            loadingScene = placeKey
+            val night = settings.nightMode
             io.execute {
-                val picture = Places.loadBuiltIn(applicationContext, place)
-                runOnUiThread { if (loadingScene == place) renderer.setScenePhoto(place, picture) }
+                val picture = Places.loadBuiltIn(applicationContext, place, night)
+                runOnUiThread { if (loadingScene == placeKey) renderer.setScenePhoto(placeKey, picture) }
             }
         }
         val opacity = settings.windowOpacity / 100f
@@ -1093,7 +1095,7 @@ class XrActivity : ComponentActivity(), Shell, InteractionListener, AirActions {
             hands = if (settings.showHands && level < PerformanceGovernor.MAX_LEVEL) shapes else emptyList(),
             handShapes = shapes,
             occlusion = settings.occlusion && level < PerformanceGovernor.MAX_LEVEL,
-            environment = place,
+            environment = place, nightMode = settings.nightMode,
             dim = maxOf(settings.dim, if (cinema) CINEMA_DIM else 0f, if (passthrough) 0f else darkness),
             fit = settings.fit, lensZoom = settings.lensZoom, intro = intro,
             lensGrid = stereo && (fitDragging || now < lensGridUntil),
@@ -1110,8 +1112,8 @@ class XrActivity : ComponentActivity(), Shell, InteractionListener, AirActions {
         if (open.size < 2) return
         val current = open.indexOfFirst { it.id == windows.focused?.id }
         val next = open[(current + direction).mod(open.size)]
-        windows.focus(next.id)
-        if (!next.locked) windows.bringForward(next.id, yawOf(orientation), pitchOf(orientation))
+        // Focus only: a window stays exactly where it was left, never teleports to the head.
+        windows.raise(next.id)
         feedback.click()
     }
 
@@ -2762,6 +2764,8 @@ class XrActivity : ComponentActivity(), Shell, InteractionListener, AirActions {
             Act.WALK_ON -> { settings.walkTracking = true; settingsChanged() }
             Act.WALK_OFF -> { settings.walkTracking = false; settingsChanged() }
             Act.NEXT_SCENE -> { settings.scene = Places.next(this, settings.scene); settings.passthrough = false; settingsChanged() }
+            Act.NIGHT_MODE -> { settings.nightMode = true; settings.passthrough = false; settingsChanged() }
+            Act.DAY_MODE -> { settings.nightMode = false; settings.passthrough = false; settingsChanged() }
             Act.START_RECORDING -> { if (recording != null) return false; toggleRecording(); return recording != null }
             Act.STOP_RECORDING -> { if (recording == null) return false; toggleRecording() }
             Act.TIME -> say(android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date()), 5000)

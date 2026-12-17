@@ -402,7 +402,9 @@ class XrTest {
         assertEquals(VoiceCommand.Do(Act.BIGGER), c.parse("make it bigger"))
         assertEquals(VoiceCommand.ScaleWindow(1.3f), c.parse("make it 30 percent bigger"))
         assertEquals(VoiceCommand.DistanceWindow(-0.35f), c.parse("bring it closer a little"))
-        assertEquals(VoiceCommand.SceneNamed(3), c.parse("beach scene lagao"))
+        assertEquals(VoiceCommand.SceneNamed(4), c.parse("beach scene lagao"))
+        assertEquals(VoiceCommand.Do(Act.NIGHT_MODE), c.parse("julie night mode karo"))
+        assertEquals(VoiceCommand.Do(Act.DAY_MODE), c.parse("din karo"))
         assertEquals(VoiceCommand.Arrange, c.parse("julie sab windows arrange karo"))
         assertEquals(VoiceCommand.Open(AppType.MEDIA), c.parse("music kholo"))
         assertEquals(VoiceCommand.Open(AppType.PAINT), c.parse("open air writing"))
@@ -999,6 +1001,21 @@ class XrTest {
         assertEquals(second.id, m.focused?.id)
         m.bringForward(first.id, 0f, 0f)
         assertEquals(first.id, m.pick(ahead)?.windowId)
+    }
+
+    @Test fun aWindowStaysExactlyWhereItWasLeft() {
+        val m = WindowManager()
+        val notes = m.open(AppType.NOTES, 0.6f, 0.1f)
+        val left = m.get(notes.id)!!
+        // Focus/raise/bring-forward while in view must not move it.
+        m.bringForward(notes.id, 0f, 0f)
+        assertEquals(left.yaw, m.get(notes.id)!!.yaw)
+        assertEquals(left.pitch, m.get(notes.id)!!.pitch)
+        // Minimized and reopened: back in the same place, not at the head.
+        m.minimize(notes.id)
+        m.open(AppType.NOTES, -1f, -0.4f)
+        assertEquals(left.yaw, m.get(notes.id)!!.yaw)
+        assertEquals(left.pitch, m.get(notes.id)!!.pitch)
     }
 
     @Test fun aNewWindowDoesNotPushOutARunningAndroidApp() {

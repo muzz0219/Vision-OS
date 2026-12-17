@@ -192,8 +192,10 @@ class InteractionController(private val windows: WindowManager, private val list
                 if (!cancelled && hit?.windowId == capture.windowId && hit.region == capture.region) press(capture)
             }
             is Drag -> windows.get(capture.windowId)?.let {
-                if (!cancelled && abs(wrap(it.yaw - capture.startYaw)) + abs(it.pitch - capture.startPitch) > 0.08f)
-                    listener.onAdjusted(Region.GRAB)
+                val moved = abs(wrap(it.yaw - capture.startYaw)) + abs(it.pitch - capture.startPitch)
+                // A nudge too small to mean it: the window goes back to exactly where it was left.
+                if (moved < 0.02f) windows.replace(it.copy(yaw = capture.startYaw, pitch = capture.startPitch))
+                else if (!cancelled && moved > 0.08f) listener.onAdjusted(Region.GRAB)
             }
             is Stretch -> windows.get(capture.windowId)?.let {
                 if (!cancelled && abs(it.width - capture.start.width) + abs(it.height - capture.start.height) > 0.08f)

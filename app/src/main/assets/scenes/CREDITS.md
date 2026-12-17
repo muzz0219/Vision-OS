@@ -1,13 +1,9 @@
-# EYRA environment photos — real 360° panoramas
-Source: Poly Haven (polyhaven.com), CC0 licence (free for any use, no attribution required — credited anyway).
-Tonemapped JPG equirectangular originals (8192x4096), resized to 4096x2048 quality 88 for realistic 4K.
-- beach.jpg  = Secluded Beach (secluded_beach)
-- lake.jpg   = Lakeside Sunrise (lakeside_sunrise)
-- forest.jpg = Autumn Forest 04 (autumn_forest_04)
-- sunset.jpg = Table Mountain 1 (table_mountain_1)
-- night.jpg  = Dikhololo Night (dikhololo_night) — real night sky / Milky Way
-- room.jpg   = Aft Lounge (aft_lounge) — cosy indoor lounge
-- alps.jpg = Alps Field (alps_field), venice.jpg = Venice Sunset (venice_sunset)
-- lake_night.jpg = Lakeside Night (lakeside_night), moonlit.jpg = Rogland Moonlit Night
-- city_night.jpg = Shanghai Bund (shanghai_bund)
-All bundled at 4096x2048 quality 90 from 8K Poly Haven CC0 originals (v19).
+# EYRA environments — day/night pairs
+Each place has a day picture and a real-dark night version (night mean luminance ~25-42,
+vs day ~100-150). Night is the same place relit dark with moonlight tint; city/room/universe
+nights are real night photos. No daylight-with-stars.
+Sources: Swiss Spring/Ebenalp Daniel Kraft CC BY-SA 3.0; Swiss Peaks/Dolomites CC BY-SA 4.0
+(Capricorn4049, Stiftung Südtiroler Sparkasse and 3D Pixel); Times Square CartographDots
+CC BY-SA 4.0 / Adnan Islam CC BY 2.0; Dubai @ferd1graphy CC BY-SA 3.0 / Jimmy Baikovicius
+CC BY-SA 2.0; Universe ESO/S. Brunier CC BY 4.0; beach/venice/city/forest/canyon/room
+Poly Haven CC0. Full URLs in workspace eyra/v18/scenes4+CREDITS and scenes5/CREDITS.

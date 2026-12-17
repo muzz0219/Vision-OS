@@ -31,7 +31,7 @@ object Dock {
     private fun turn(a: Float, b: Float) = abs(atan2(sin(a - b), cos(a - b)))
 
     fun inView(window: SpatialWindow, headYaw: Float, headPitch: Float) =
-        turn(window.yaw, headYaw) < 0.5f && abs(window.pitch - headPitch) < 0.5f
+        turn(window.yaw, headYaw) < 0.9f && abs(window.pitch - headPitch) < 0.7f
 
     /**
      * What a press on a window's button does, as on a computer's taskbar: a minimized window comes

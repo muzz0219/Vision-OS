@@ -153,17 +153,20 @@
     <string name="tutorial_target">Practice target</string>
     <string name="exit_fullscreen">Exit full screen</string>
     <string-array name="scenes">
-        <item>Sunset</item>
-        <item>Night</item>
-        <item>Lake</item>
+        <item>Swiss Spring</item>
+        <item>Swiss Peaks</item>
+        <item>Alpine Lake</item>
+        <item>Alpine Meadow</item>
         <item>Beach</item>
-        <item>Room</item>
-        <item>Forest</item>
-        <item>Alps</item>
         <item>Venice</item>
-        <item>Lake night</item>
-        <item>Moonlit night</item>
-        <item>City night</item>
+        <item>Times Square</item>
+        <item>Dubai</item>
+        <item>City Lights</item>
+        <item>Snowy Forest</item>
+        <item>Canyon</item>
+        <item>Cozy Room</item>
+        <item>Universe</item>
+        <item>Ebenalp</item>
         <item>Cinema hall</item>
         <item>My 360° photo</item>
     </string-array>

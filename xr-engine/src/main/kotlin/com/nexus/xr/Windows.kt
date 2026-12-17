@@ -324,12 +324,8 @@ class WindowManager(
     fun open(app: AppType, headYaw: Float, headPitch: Float = 0f, onEvict: (Int) -> Unit = {}): SpatialWindow {
         val eye = headPitch.coerceIn(-0.7f, 0.7f)
         find(app)?.let { existing ->
-            val shown = if (existing.minimized) {
-                existing.copy(
-                    minimized = false, yaw = headYaw, pitch = restingPitch(app, eye), anchor = viewer, nudge = ORIGIN
-                )
-            }
-            else existing
+            // A window comes back exactly where it was left; it never jumps to the head.
+            val shown = if (existing.minimized) existing.copy(minimized = false) else existing
             replace(shown)
             focus(shown.id)
             return shown
@@ -472,10 +468,12 @@ class WindowManager(
      */
     fun bringForward(id: Int, headYaw: Float, headPitch: Float, distance: Float = 1.45f) {
         val window = get(id) ?: return
-        // A locked window is only brought into use; it stays where it was put.
-        if (window.locked) {
+        // Locked, or already where the viewer can see it: only brought into use.
+        // It stays exactly where it was left; teleporting is only for a window out of sight.
+        val turn = abs(atan2(sin(window.yaw - headYaw), cos(window.yaw - headYaw)))
+        if (window.locked || (!window.minimized && turn < 0.9f && abs(window.pitch - headPitch) < 0.7f)) {
             replace(window.copy(minimized = false))
-            focus(id)
+            raise(id)
             return
         }
         val nearest = nearestDistance(except = id) ?: distance

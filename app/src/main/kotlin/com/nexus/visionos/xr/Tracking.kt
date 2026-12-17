@@ -31,8 +31,9 @@ import kotlin.math.atan
 /** Orientation-only (3DoF) head tracking from the rotation-vector sensors. */
 class HeadTracker(context: Context) : SensorEventListener {
     private val manager = context.getSystemService(SensorManager::class.java)
-    private val sensor = manager.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
-        ?: manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+    // Magnetometer-fused first: the game vector's yaw drifts, so windows wander from the room.
+    private val sensor = manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        ?: manager.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
     val available get() = sensor != null
     @Volatile var displayDegrees = 90
     @Volatile private var device: Quat? = null

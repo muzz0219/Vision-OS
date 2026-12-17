@@ -101,6 +101,8 @@ enum class Act(val group: String, vararg val phrases: String) {
     CAMERA_VIEW("view", "camera view", "show real world", "اعرض الحقيقه", "وضع الكاميرا"),
     VIRTUAL_VIEW("view", "virtual world", "virtual environment", "العالم الافتراضي"),
     NEXT_SCENE("view", "next scene", "change scene", "غير المنظر"),
+    NIGHT_MODE("view", "night mode", "night view", "raat karo", "andhera karo"),
+    DAY_MODE("view", "day mode", "day view", "din karo", "roshni karo"),
     WALK_ON("view", "walk mode on", "start walk mode", "شغل وضع المشي", "وضع المشي"),
     WALK_OFF("view", "walk mode off", "stop walk mode", "اقفل وضع المشي", "وقف وضع المشي"),
 
@@ -326,6 +328,8 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
         for ((name, index) in SCENES) if (has(name) && has("scene", "place", "background", "view", "environment", "lagao", "karo", "chal", "go", "change", "badlo", "dikhao"))
             return VoiceCommand.SceneNamed(index)
         if (has("next scene", "scene change", "scene badlo", "dusra scene")) return VoiceCommand.Do(Act.NEXT_SCENE)
+        if (has("night mode", "night view", "raat karo", "raat kar do", "andhera karo")) return VoiceCommand.Do(Act.NIGHT_MODE)
+        if (has("day mode", "day view", "din karo", "din kar do", "roshni karo")) return VoiceCommand.Do(Act.DAY_MODE)
         // Centre / bring here.
         if (has("centre", "center", "beech me", "middle", "saamne", "samne") &&
             has("move", "bring", "put", "le", "karo", "kar", "lao", "rakho")) return VoiceCommand.Do(Act.BRING_HERE)
@@ -378,9 +382,12 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
         )
         /** Place names to scene index; must match Places.PANORAMAS / CINEMA in the app. */
         private val SCENES = listOf(
-            "sunset" to 0, "night" to 1, "lake" to 2, "beach" to 3,
-            "room" to 4, "forest" to 5, "alps" to 6, "venice" to 7, "lake night" to 8,
-            "moonlit" to 9, "city night" to 10, "cinema" to 11, "jungle" to 5, "samundar" to 3
+            "swiss spring" to 0, "switzerland" to 0, "swiss" to 0, "swiss peaks" to 1, "alps" to 1,
+            "mountains" to 1, "pahad" to 1, "alpine lake" to 2, "lake" to 2, "jheel" to 2,
+            "meadow" to 3, "beach" to 4, "samundar" to 4, "venice" to 5, "times square" to 6,
+            "new york" to 6, "dubai" to 7, "city" to 8, "forest" to 9, "jungle" to 9,
+            "canyon" to 10, "room" to 11, "kamra" to 11, "universe" to 12, "space" to 12,
+            "ebenalp" to 13, "cinema" to 14
         )
 
         /** Lower case, no punctuation, and Arabic spelling variants folded together. */

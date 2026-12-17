@@ -68,6 +68,7 @@ class Scene(
     /** Window controls being aimed at. */
     val highlights: Set<Pair<Int, Region>> = emptySet(),
     val environment: Int = 0,
+    val nightMode: Boolean = false,
     val dim: Float = 0f,
     /** Redraw the camera pixels of the hands over the windows. */
     val occlusion: Boolean = false,
@@ -473,7 +474,7 @@ class XrRenderer(
             skyProgram.set("uScene", if (place == Places.CINEMA) 4 else place)
             val panorama = when {
                 place == Places.PHOTO -> photoTexture
-                place in Places.PANORAMAS && sceneLoaded == place -> sceneTexture
+                place in Places.PANORAMAS && sceneLoaded == Places.key(place, s.nightMode) -> sceneTexture
                 else -> 0
             }
             skyProgram.set("uHasPhoto", if (panorama != 0) 1 else 0)

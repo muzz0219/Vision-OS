@@ -146,8 +146,9 @@ class PinchTracker(private val handId: Int, private val config: GestureConfig = 
             val rawX = if (config.style == ClickStyle.PINCH && !pointingNow) (p[4].x + p[8].x) / 2 else p[8].x
             val rawY = if (config.style == ClickStyle.PINCH && !pointingNow) (p[4].y + p[8].y) / 2 else p[8].y
             val filtered = Point(fx.filter(rawX, dt), fy.filter(rawY, dt))
-            // Predict ~30ms ahead along the smoothed velocity; capped so still hands never drift.
-            last = Point(
+            // Predict ~30ms ahead only while hovering. While pinched the cursor is exact,
+            // so a dragged window stops the instant the hand stops and stays where it is dropped.
+            last = if (pinched) filtered else Point(
                 (filtered.x + (fx.velocity * PREDICT_S).coerceIn(-0.03f, 0.03f)).coerceIn(0f, 1f),
                 (filtered.y + (fy.velocity * PREDICT_S).coerceIn(-0.03f, 0.03f)).coerceIn(0f, 1f)
             )
