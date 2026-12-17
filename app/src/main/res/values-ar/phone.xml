@@ -83,6 +83,8 @@
     <string name="set_camera_view">اعرض صورة الكاميرا</string>
     <string name="set_camera_view_note">عند إيقافه يظهر مكان افتراضي بدلًا منها</string>
     <string name="set_place">المكان الافتراضي</string>
+    <string name="set_night">الوضع الليلي</string>
+    <string name="set_night_note">نسخة ليلية مظلمة حقيقية من المكان المختار</string>
     <string name="set_dim">تعتيم المحيط</string>
     <string name="set_glass">تأثير الزجاج</string>
     <string name="set_windows">النوافذ</string>
