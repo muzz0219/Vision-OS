@@ -466,7 +466,7 @@ class XrTest {
         var tested = 0
         // Close this: 8 x 9 verbs x 10 objects x 3 orders x 6 suffixes = 12,960, all tested.
         val closeVerbs = listOf("close", "band", "shut", "hatao", "hata", "remove", "dismiss", "khatam", "off")
-        val objects = listOf("this", "ye", "isko", "ise", "window", "page", "tab", "screen", "wali", "it")
+        val objects = listOf("this", "ye", "isko", "ise", "window", "page", "cheez", "screen", "wali", "it")
         for (p in prefixes) for (v in closeVerbs) for (o in objects) for (s in suffixes) {
             for (phrase in listOf("$p$v $o$s", "$p$o $v$s", "$p$o ko $v$s")) {
                 assertEquals(phrase, VoiceCommand.Do(Act.CLOSE_THIS), c.parse(phrase)); tested++

@@ -2747,7 +2747,8 @@ class XrActivity : ComponentActivity(), Shell, InteractionListener, AirActions {
                 val window = windows.find(AppType.KEYBOARD) ?: return false
                 windows.close(window.id)
             }
-            Act.BACK, Act.FORWARD, Act.RELOAD, Act.STOP_LOADING, Act.NEXT_TAB, Act.PREVIOUS_TAB, Act.CLOSE_TAB, Act.BOOKMARK,
+            Act.CLOSE_TAB -> return inApp(AppType.BROWSER) || actNow(Act.CLOSE_THIS)
+            Act.BACK, Act.FORWARD, Act.RELOAD, Act.STOP_LOADING, Act.NEXT_TAB, Act.PREVIOUS_TAB, Act.BOOKMARK,
             Act.ZOOM_IN, Act.ZOOM_OUT, Act.FIND_NEXT, Act.CLOSE_FIND -> return inApp(AppType.BROWSER)
             Act.NEW_TAB, Act.SHOW_BOOKMARKS, Act.SHOW_HISTORY, Act.SHOW_DOWNLOADS, Act.HOME_PAGE ->
                 return if (windows.find(AppType.BROWSER) == null) { open(AppType.BROWSER); true } else inApp(AppType.BROWSER)
