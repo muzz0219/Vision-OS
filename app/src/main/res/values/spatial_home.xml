@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home and Control Center inside the headset. -->
+<resources>
+    <string name="library_open">All apps · Search</string>
+    <string name="library_back">Back</string>
+    <string name="library_speak">Speak the search</string>
+    <string name="library_places">Places</string>
+    <string name="library_tips">Tips</string>
+    <string name="shelf_all">All</string>
+    <string name="shelf_recent">Recent</string>
+    <string name="shelf_nexus">Nexus</string>
+    <string name="shelf_web">Web</string>
+    <string name="shelf_android">Android</string>
+    <string name="library_web_page">Saved web page</string>
+    <string name="library_android_setup">Android app · needs setup on the phone</string>
+    <string name="library_android_old">Android app · windows need Android 12</string>
+    <string name="library_no_favourites">No favourites yet. Press ☆ beside an app.</string>
+    <string name="library_no_recent">Nothing opened yet.</string>
+    <string name="mic_state_not_allowed">Microphone: not allowed</string>
+    <string name="mic_state_off">Microphone: off</string>
+    <string name="mic_state_voice">Microphone: ON (voice control)</string>
+    <string name="mic_state_dictation">Microphone: ON (dictation)</string>
+    <string name="mic_state_assistant">Voice assistant is active</string>
+    <string name="mic_state_test">Microphone: ON (test)</string>
+    <string name="immersion_less">Immersion −</string>
+    <string name="immersion_more">Immersion +</string>
+    <string name="immersion_level">Immersion %1$d%%</string>
+    <string name="ctl_aim_look">Aim: look</string>
+    <string name="ctl_aim_hand">Aim: hand</string>
+    <string name="exit_again">Press again to exit</string>
+    <string name="native_restore_waiting">Your Android app windows from last time are kept. They open after Android apps setup is connected.</string>
+    <string name="voice_app_asked">You asked for “%1$s”. Pinch or tap the app to open it. Voice cannot press these buttons.</string>
+    <string name="voice_app_open">Open %1$s</string>
+    <string name="voice_app_confirm">Pinch the app to open it</string>
+    <string name="voice_app_unknown">No app on this phone matches “%1$s”</string>
+    <string name="camera_retrying">The camera stopped sending pictures, so the view is hidden for safety.\n\nTrying it again… Stay still, or remove the headset.\n\nTap to stop trying and continue in the virtual environment.</string>
+    <string name="camera_back">The camera is working again</string>
+    <string name="volume_level">Volume %1$d%%</string>
+    <string name="volume_muted">Sound muted</string>
+    <string name="app_dock">Taskbar</string>
+    <string name="dock_more">More %1$d/%2$d</string>
+    <string name="pose_choose">Choose what “%1$s” does</string>
+</resources>

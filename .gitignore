@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+*.jks
+*.keystore
+app/src/main/assets/*.task
+*.part
+ci/native-probe/out/
+e2e/
+e2e-input/
