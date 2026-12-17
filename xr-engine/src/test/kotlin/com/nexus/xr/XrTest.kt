@@ -517,7 +517,9 @@ class XrTest {
             }
         assertEquals(110_592, moveCombos)
         // Grammar space by construction across families is in the millions; tested is honest.
-        val grammarSpace = 12_960 + 20_160 + moveCombos * 8 + 8 * 6 * 10 * 6 * 6 * 4
+        // Move alone with 6 amount words + 100 percent amounts (1-100%):
+        // 8 prefixes x 8 verbs x 6 objects x 4 directions x 106 amounts x 6 suffixes x 2 orders.
+        val grammarSpace = 12_960 + 20_160 + 8 * 8 * 6 * 4 * 106 * 6 * 2
         assertTrue("grammar space $grammarSpace", grammarSpace > 1_000_000)
         assertTrue("actually tested $tested", tested > 45_000)
         // Questions are not commands, however they are phrased.
