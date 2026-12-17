@@ -372,6 +372,7 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
     private fun natural(sentence: String): VoiceCommand? {
         var t = " " + normalize(sentence.replace("%", " percent ")) + " "
         // Text-carrying commands keep their exact wording; never reinterpret them.
+        if (t.trim().split(' ').any { it in QUESTION_LEADS }) return null
         val lead = t.trim().split(' ').firstOrNull()
         if (lead in setOf("type", "write", "search", "google", "find", "click", "tap", "press")) return null
         if (t.startsWith(" go to ") || t.startsWith(" add task ") || t.startsWith(" remind ")) return null
