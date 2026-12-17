@@ -501,7 +501,7 @@ class XrTest {
         // Move: 8 x 8 verbs x 6 objects x 4 directions x 6 amounts x 6 suffixes x 2 orders
         // = 110,592 combinations; every 7th is actually parsed and checked.
         val moveVerbs = listOf("move", "shift", "slide", "push", "pull", "sarkao", "dhakelo", "kheecho")
-        val moveObjects = listOf("window", "tab", "page", "isko", "ye", "this")
+        val moveObjects = listOf("screen", "tab", "page", "isko", "ye", "this")
         val directions = mapOf("right" to (1f to 0f), "left" to (-1f to 0f),
             "upar" to (0f to 1f), "neeche" to (0f to -1f))
         val amounts = mapOf("" to 1f, "thoda" to 0.35f, "bahut" to 2f, "a bit" to 0.35f,
