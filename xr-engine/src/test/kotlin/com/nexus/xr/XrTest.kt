@@ -169,6 +169,23 @@ class XrTest {
         step(0.2f); step(0.2f); assertEquals(PointerPhase.UP, step(0.2f)) // release needs 3 frames
     }
 
+    @Test fun snapIsThumbMiddleMeetingThenPartingFast() {
+        val e = GestureEngine()
+        fun snapHand(middleGap: Float): Hand {
+            val p = MutableList(21) { Point(0.5f, 0.6f) }
+            p[0] = Point(0.5f, 0.8f); p[9] = Point(0.5f, 0.6f); p[5] = Point(0.45f, 0.6f); p[17] = Point(0.58f, 0.62f)
+            p[4] = Point(0.4f, 0.5f); p[8] = Point(0.62f, 0.38f); p[6] = Point(0.55f, 0.55f)
+            p[12] = Point(0.4f + middleGap, 0.5f); p[10] = Point(0.5f, 0.55f)
+            return Hand(0, p)
+        }
+        // Palm is 0.2, so a 0.04 gap arms the snap and a 0.24 gap fires it.
+        assertFalse(e.update(listOf(snapHand(0.04f)), 1f, 0).single().snap)
+        assertTrue(e.update(listOf(snapHand(0.24f)), 1f, 120).single().snap)
+        // Cooldown: an immediate second snap does not fire.
+        e.update(listOf(snapHand(0.04f)), 1f, 200)
+        assertFalse(e.update(listOf(snapHand(0.24f)), 1f, 320).single().snap)
+    }
+
     @Test fun lostHandCancelsInsteadOfClicking() {
         val e = GestureEngine()
         e.update(listOf(hand(0.02f)), 1f, 10); e.update(listOf(hand(0.02f)), 1f, 40)
@@ -996,9 +1013,12 @@ class XrTest {
         val second = m.openAnother(AppType.NATIVE, 0f)
         val ahead = Ray(Vec3(0f, 0f, 0f), Vec3(0f, 0f, -1f))
         assertEquals(first.id, m.pick(ahead)?.windowId)
+        val secondLeft = m.get(second.id)!!
         m.bringForward(second.id, 0f, 0f)
-        assertEquals(second.id, m.pick(ahead)?.windowId)
+        // In view: focused, but it stays exactly where it was left.
         assertEquals(second.id, m.focused?.id)
+        assertEquals(secondLeft.yaw, m.get(second.id)!!.yaw)
+        assertEquals(first.id, m.pick(ahead)?.windowId)
         m.bringForward(first.id, 0f, 0f)
         assertEquals(first.id, m.pick(ahead)?.windowId)
     }

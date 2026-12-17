@@ -1008,6 +1008,13 @@ class XrActivity : ComponentActivity(), Shell, InteractionListener, AirActions {
                 windows.find(app)?.takeIf { !it.minimized }?.let { windows.minimize(it.id) }
             }
         }
+        // Snap fingers: next environment, no menu searching.
+        if (shortcuts && pointers.values.any { it.snap && !controller.isCapturing(it.handId) }) {
+            settings.scene = (settings.scene + 1) % Places.ENVIRONMENTS
+            settings.passthrough = false
+            settingsChanged()
+            feedback.click()
+        }
         // Swipe an open palm sideways to switch windows.
         val palmPointer = free.firstOrNull()
         if (shortcuts && palmPointer != null && now > swipeCooldownUntil) {

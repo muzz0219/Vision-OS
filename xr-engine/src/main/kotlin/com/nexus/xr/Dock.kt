@@ -53,8 +53,10 @@ object Dock {
 
     /** Home, from the dock: opened again if it was closed, and brought to where the viewer looks. */
     fun pressHome(windows: WindowManager, headYaw: Float, headPitch: Float) {
-        val home = windows.find(AppType.HOME) ?: windows.open(AppType.HOME, headYaw, headPitch)
-        if (!home.minimized && windows.focused?.id == home.id && inView(home, headYaw, headPitch)) windows.minimize(home.id)
+        val existing = windows.find(AppType.HOME)
+        val home = existing ?: windows.open(AppType.HOME, headYaw, headPitch)
+        if (existing != null && !home.minimized && windows.focused?.id == home.id && inView(home, headYaw, headPitch))
+            windows.minimize(home.id)
         else windows.bringForward(home.id, headYaw, headPitch)
     }
 

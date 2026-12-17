@@ -73,7 +73,9 @@ data class PointerState(
     /** Every finger folded: closes the menu, or grabs the window it is over. */
     val fist: Boolean = false,
     /** Only the index finger out: pointing; holding still selects. */
-    val pointing: Boolean = false
+    val pointing: Boolean = false,
+    /** A finger snap this frame: thumb and middle met, then parted fast. */
+    val snap: Boolean = false
 )
 
 /**
@@ -105,6 +107,8 @@ class PinchTracker(private val handId: Int, private val config: GestureConfig = 
     private var lastMs = 0L
     private var last = Point(0.5f, 0.5f)
     private var baseline = 0f
+    private var snapArmedAt = -1L
+    private var snapCooldownUntil = 0L
 
     fun update(hand: Hand, aspect: Float, timeMs: Long): PointerState {
         val p = hand.points
@@ -158,7 +162,17 @@ class PinchTracker(private val handId: Int, private val config: GestureConfig = 
         val pose = if (pinched || open || fist) null else classifyPose(hand, aspect, ratio)
         val pointing = !pinched && !fist && dist(8, 0) > dist(6, 0) * 1.18f &&
             listOf(12 to 10, 16 to 14, 20 to 18).all { (tip, middle) -> dist(tip, 0) < dist(middle, 0) * 1.05f }
-        return PointerState(handId, phase, last, open, open && palmFacesUser(hand), ratio, pose, fist, pointing)
+        // Snap: thumb and middle finger meet (index stays out, so it is never a pinch),
+        // then part fast as the middle finger flicks out. One snap, then a cooldown.
+        val middleGap = dist(4, 12) / palm
+        var snap = false
+        if (!pinched && !fist && ratio > 0.5f && middleGap < 0.38f) snapArmedAt = timeMs
+        else if (snapArmedAt >= 0 && timeMs - snapArmedAt <= 300 && middleGap > 0.95f &&
+            dist(12, 0) > dist(10, 0) * 1.15f && timeMs >= snapCooldownUntil
+        ) {
+            snap = true; snapArmedAt = -1; snapCooldownUntil = timeMs + 900
+        } else if (snapArmedAt >= 0 && timeMs - snapArmedAt > 300) snapArmedAt = -1
+        return PointerState(handId, phase, last, open, open && palmFacesUser(hand), ratio, pose, fist, pointing, snap)
     }
 
     /** Called when the hand disappears. A held pinch is cancelled, never treated as a click. */
