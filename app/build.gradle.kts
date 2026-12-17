@@ -16,8 +16,8 @@ android {
             // Only for emulator tests whose image cannot run ARM code; releases never set it.
             if (project.hasProperty("emulatorAbi")) abiFilters += "x86_64"
         }
-        versionCode = 74
-        versionName = "20.0-eyra"
+        versionCode = 75
+        versionName = "21.0-eyra"
     }
     // A fixed key from the build environment lets updates install over the old app and keep its data.
     // Without secrets the workflow uses the shared key in ci/keys, which is public on purpose.

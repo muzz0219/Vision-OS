@@ -19,6 +19,25 @@ object NativeApps {
     const val MANY_WINDOWS = 4
     /** The identity Android debugging gives. Root is neither needed nor accepted. */
     const val SHELL_UID = 2000
+
+    /**
+     * Classic ADB-over-TCP port. Wireless debugging only turns on while the phone is on Wi-Fi, so a
+     * phone that lives on mobile data can never start it. Once paired over Wi-Fi (another phone's
+     * hotspot is enough, no internet needed), adbd can be switched to this port; with USB debugging
+     * left on it then keeps answering on the phone itself with no Wi-Fi at all, until a restart.
+     */
+    const val TCP_PORT = 5555
+
+    /**
+     * Ports to try on this phone itself, best first. In mobile-data mode the TCP port goes first so
+     * there is no long wait for a Wi-Fi announcement that will never come; the announced and last
+     * Wireless-debugging ports stay as the way in the first time, before the switch has happened.
+     */
+    fun connectPorts(mobileDataMode: Boolean, announced: Int?, last: Int?): List<Int> {
+        val wireless = listOfNotNull(announced, last).filter { it > 0 }
+        val ordered = if (mobileDataMode) listOf(TCP_PORT) + wireless else wireless
+        return ordered.distinct()
+    }
     const val SERVER_CLASS = "com.nexus.visionos.nativeapps.ServerMain"
 
     fun state(s: LinkStatus): NativeState = when {

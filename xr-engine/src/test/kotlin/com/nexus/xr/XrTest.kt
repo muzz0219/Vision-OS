@@ -1065,6 +1065,17 @@ class XrTest {
         assertEquals(NativeState.OLD_ANDROID, NativeApps.state(paired.copy(sdk = 30, serverUid = 2000)))
     }
 
+    @Test fun mobileDataModeTriesTheTcpPortBeforeWifi() {
+        // No Wi-Fi announcement ever comes on mobile data, so 5555 must be tried first there.
+        assertEquals(listOf(5555, 37123, 39001), NativeApps.connectPorts(true, 37123, 39001))
+        assertEquals(listOf(5555), NativeApps.connectPorts(true, null, null))
+        assertEquals(listOf(5555, 37123), NativeApps.connectPorts(true, 37123, 37123))
+        // Without the mode, only Wireless debugging ports are ever tried.
+        assertEquals(listOf(37123, 39001), NativeApps.connectPorts(false, 37123, 39001))
+        assertEquals(emptyList<Int>(), NativeApps.connectPorts(false, null, null))
+        assertEquals(listOf(37123), NativeApps.connectPorts(false, null, 37123))
+    }
+
     @Test fun pairingCodesAreSixDigits() {
         assertEquals("123456", NativeApps.pairingCode(" 123 456\n"))
         assertEquals("007007", NativeApps.pairingCode("007-007"))

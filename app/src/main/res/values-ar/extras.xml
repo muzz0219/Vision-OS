@@ -109,6 +109,8 @@
     <string name="apk_continue_phone">كمّل على الموبايل</string>
     <string name="native_check_version">أندرويد 12 أو أحدث</string>
     <string name="native_check_wifi">متصل بالواي فاي</string>
+    <string name="native_check_wifi_mobile">واي فاي أو هوت سبوت هاتف تاني (أول تشغيل بس)</string>
+    <string name="native_check_usb">USB debugging شغال (بيخلي وضع بيانات الموبايل عايش)</string>
     <string name="native_check_notifications">الإشعارات مسموحة (علشان تكتب كود الإقران)</string>
     <string name="native_trouble_title">حل المشاكل</string>
     <string name="native_guide_developer">دليل أندرويد لخيارات المطور</string>

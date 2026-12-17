@@ -109,6 +109,8 @@
     <string name="apk_continue_phone">Continue on the phone</string>
     <string name="native_check_version">Android 12 or newer</string>
     <string name="native_check_wifi">Connected to Wi-Fi</string>
+    <string name="native_check_wifi_mobile">Wi-Fi or another phone’s hotspot (first start only)</string>
+    <string name="native_check_usb">USB debugging on (keeps mobile-data mode alive)</string>
     <string name="native_check_notifications">Notifications allowed (for typing the pairing code)</string>
     <string name="native_trouble_title">Troubleshooting</string>
     <string name="native_guide_developer">Android’s guide to Developer options</string>

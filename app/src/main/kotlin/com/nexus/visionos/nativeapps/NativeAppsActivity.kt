@@ -36,6 +36,7 @@ import com.nexus.visionos.phone.pill
 import com.nexus.visionos.phone.px
 import com.nexus.visionos.phone.searchBox
 import com.nexus.visionos.phone.section
+import com.nexus.visionos.phone.toggle
 import com.nexus.visionos.xr.leadingIcon
 import com.nexus.visionos.xr.XrActivity
 import com.nexus.xr.InstallOutcome
@@ -92,6 +93,14 @@ class NativeAppsActivity : ComponentActivity() {
                 next = body("", PhoneColors.TEXT).apply { setPadding(0, px(10), 0, px(2)) }
                 setupNote = note()
                 actions = group()
+                // For a phone that lives on mobile data: Wireless debugging needs Wi-Fi only to
+                // start once; after that this keeps Android debugging answering on the phone
+                // itself, so later starts need no Wi-Fi. Opt-in, with the trade-off spelled out.
+                group().toggle(
+                    getString(R.string.native_mobile_title),
+                    getString(R.string.native_mobile_detail),
+                    NativeLink.mobileDataMode(this@NativeAppsActivity)
+                ) { on -> NativeLink.setMobileDataMode(this@NativeAppsActivity, on); refresh() }
             }
             appsCard = card {
                 section(getString(R.string.native_section_apps))
@@ -166,10 +175,20 @@ class NativeAppsActivity : ComponentActivity() {
         checklist.removeAllViews()
         val version = Build.VERSION.SDK_INT >= 31
         checklist.body((if (version) "✔  " else "!  ") + getString(R.string.native_check_version), if (version) PhoneColors.GOOD else PhoneColors.WARN, 16f)
-        // Pairing and connecting both go over Wi-Fi; notifications are only the easy way to type the code.
+        // Pairing and the first connect go over Wi-Fi; notifications are only the easy way to type
+        // the code. In mobile-data mode Wi-Fi is needed only for that first start, and USB
+        // debugging must stay on so Android debugging keeps answering without it.
         if (!ready) {
             val wifi = onWifi()
-            checklist.body((if (wifi) "✔  " else "○  ") + getString(R.string.native_check_wifi), if (wifi) PhoneColors.GOOD else PhoneColors.SOFT, 16f)
+            val mobile = NativeLink.mobileDataMode(this)
+            checklist.body(
+                (if (wifi) "✔  " else "○  ") + getString(if (mobile) R.string.native_check_wifi_mobile else R.string.native_check_wifi),
+                if (wifi) PhoneColors.GOOD else PhoneColors.SOFT, 16f
+            )
+            if (mobile) {
+                val usb = Settings.Global.getInt(contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
+                checklist.body((if (usb) "✔  " else "○  ") + getString(R.string.native_check_usb), if (usb) PhoneColors.GOOD else PhoneColors.SOFT, 16f)
+            }
             if (!status.paired && Build.VERSION.SDK_INT >= 33) {
                 val notices = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
                 checklist.body(

@@ -29,8 +29,10 @@ enum class LinkProblem { NO_WIRELESS_DEBUGGING, NOT_PAIRED, PAIRING_FAILED, HELP
 private const val LOCAL = "127.0.0.1"
 
 /**
- * Nexus's own connection to this phone's Wireless debugging. It is used for two things only: pairing,
- * and starting the narrow [NativeDisplayService]. It is closed as soon as that helper has answered.
+ * Nexus's own connection to this phone's Wireless debugging. It is used for pairing, starting the
+ * narrow [NativeDisplayService], and — only when the person turned mobile-data mode on — asking
+ * adbd to keep answering on this phone itself without Wi-Fi. It is closed as soon as that helper
+ * has answered.
  * Public functions are for the main thread.
  */
 object NativeLink {
@@ -62,6 +64,18 @@ object NativeLink {
     private fun prefs(context: Context) = context.getSharedPreferences("native_link", Context.MODE_PRIVATE)
 
     fun paired(context: Context) = prefs(context).getBoolean("paired", false)
+
+    /**
+     * Opt-in for a phone that lives on mobile data: Wireless debugging only turns on on Wi-Fi, so
+     * after one Wi-Fi/hotspot start adbd is switched to [NativeApps.TCP_PORT] on this phone itself
+     * and later starts need no Wi-Fi (USB debugging must stay on; a restart closes it again).
+     */
+    fun mobileDataMode(context: Context) = prefs(context).getBoolean("mobile_data_mode", false)
+
+    fun setMobileDataMode(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean("mobile_data_mode", value).apply()
+        changed()
+    }
 
     private fun setPaired(context: Context, value: Boolean) = prefs(context).edit().putBoolean("paired", value).apply()
 
@@ -144,17 +158,36 @@ object NativeLink {
     }
 
     private fun startHelper(context: Context): LinkProblem? {
-        val announced = runCatching { discover(context, AdbMdns.SERVICE_TYPE_TLS_CONNECT, 10_000) }.getOrNull()
+        val mobile = mobileDataMode(context)
+        // In mobile-data mode the TCP port is tried first and the Wi-Fi search is short: on mobile
+        // data no announcement ever comes, and the search only matters for the very first switch.
+        val announced = runCatching {
+            discover(context, AdbMdns.SERVICE_TYPE_TLS_CONNECT, if (mobile) 3_000 else 10_000)
+        }.getOrNull()
         // Android does not always answer a second search. Its port stays the same until Wireless
         // debugging is restarted, so the one that worked last time is tried then.
-        val port = announced ?: prefs(context).getInt("port", -1).takeIf { it > 0 }
-            ?: return LinkProblem.NO_WIRELESS_DEBUGGING
-        Log.i(TAG, if (announced != null) "Wireless debugging found" else "not announced; trying the last port")
+        val last = prefs(context).getInt("port", -1).takeIf { it > 0 }
+        val ports = NativeApps.connectPorts(mobile, announced, last)
+        if (ports.isEmpty()) return LinkProblem.NO_WIRELESS_DEBUGGING
+        var failure: LinkProblem = LinkProblem.NO_WIRELESS_DEBUGGING
+        for (port in ports) {
+            Log.i(TAG, "trying Android debugging on this phone, port $port")
+            val problem = attempt(context, port, switchToTcp = mobile && port != NativeApps.TCP_PORT)
+            if (problem == null) return null
+            // A lost pairing is final; anything else may just be a stale port, so keep trying.
+            if (problem == LinkProblem.NOT_PAIRED && port != NativeApps.TCP_PORT) return problem
+            failure = problem
+        }
+        return failure
+    }
+
+    /** One connection attempt on [port]; null when the helper is up. */
+    private fun attempt(context: Context, port: Int, switchToTcp: Boolean): LinkProblem? {
         var identity: AdbIdentity? = null
         try {
             val adb = AdbIdentity.load(context).also { identity = it }
             if (!adb.connect(LOCAL, port)) return LinkProblem.HELPER_FAILED
-            prefs(context).edit().putInt("port", port).apply()
+            if (port != NativeApps.TCP_PORT) prefs(context).edit().putInt("port", port).apply()
             val token = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
             val expecting = Expected(token)
             expected = expecting
@@ -172,15 +205,31 @@ object NativeLink {
                     }
                 }
             }
-            return if (expecting.arrived.await(20, TimeUnit.SECONDS)) null else LinkProblem.HELPER_FAILED
+            if (!expecting.arrived.await(20, TimeUnit.SECONDS)) return LinkProblem.HELPER_FAILED
+            if (switchToTcp) {
+                // The helper is already running on its own, so adbd may now restart listening on
+                // the TCP port instead of Wi-Fi. This is the same switch `adb tcpip` asks for;
+                // with USB debugging left on, later starts then need no Wi-Fi until a restart.
+                // Best effort only: if the phone refuses, this session still works.
+                runCatching {
+                    adb.openStream("tcpip:${NativeApps.TCP_PORT}").use { stream ->
+                        val buffer = ByteArray(256)
+                        runCatching { stream.openInputStream().read(buffer) }
+                    }
+                    Log.i(TAG, "switched Android debugging to the TCP port for mobile-data starts")
+                }.onFailure { Log.w(TAG, "TCP switch refused: ${it.javaClass.simpleName}") }
+            }
+            return null
         } catch (e: AdbPairingRequiredException) {
             return LinkProblem.NOT_PAIRED
         } catch (e: AdbAuthenticationFailedException) {
-            return LinkProblem.NOT_PAIRED
+            // On the TCP port this only means the phone's Allow prompt was not accepted yet;
+            // the Wi-Fi pairing itself is still good, so it must not be forgotten.
+            return if (port == NativeApps.TCP_PORT) LinkProblem.HELPER_FAILED else LinkProblem.NOT_PAIRED
         } catch (e: Exception) {
-            Log.w(TAG, "could not start the helper", e)
-            // Nothing answering on an old port simply means Wireless debugging is off.
-            return if (announced == null) LinkProblem.NO_WIRELESS_DEBUGGING else LinkProblem.HELPER_FAILED
+            Log.w(TAG, "could not start the helper on port $port", e)
+            // Nothing answering on a port simply means that route is off right now.
+            return LinkProblem.NO_WIRELESS_DEBUGGING
         } finally {
             expected = null
             // Nothing else is ever sent over Android debugging, so it does not stay open.
