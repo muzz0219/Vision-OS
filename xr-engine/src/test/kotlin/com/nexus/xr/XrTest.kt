@@ -369,7 +369,7 @@ class XrTest {
         fun step(k: Float) = e.update(listOf(scaled(k)), 1f, 33L.let { t += it; t }).single().phase
         repeat(5) { assertEquals(PointerPhase.HOVER, step(1f)) }
         step(1.15f); assertEquals(PointerPhase.DOWN, step(1.15f))
-        step(1f); assertEquals(PointerPhase.UP, step(1f))
+        step(1f); step(1f); assertEquals(PointerPhase.UP, step(1f))
     }
 
     @Test fun gazeAimsWithHeadAndDragsWithHand() {

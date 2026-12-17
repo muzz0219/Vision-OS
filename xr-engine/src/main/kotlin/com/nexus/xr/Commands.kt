@@ -196,7 +196,7 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
         val words = exact.split(' ').filter { it.isNotEmpty() && it !in FILLER }
         fixed(words.joinToString(" "))?.let { return it }
         appCommand(words)?.let { return it }
-        natural(exact)?.let { return it }
+        natural(sentence)?.let { return it }
         return withText(original)
     }
 
@@ -278,7 +278,11 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
      * N percent = N/25 steps, N degrees = N/17 steps. Unclear speech returns null for the AI.
      */
     private fun natural(sentence: String): VoiceCommand? {
-        var t = " " + normalize(sentence) + " "
+        var t = " " + normalize(sentence.replace("%", " percent ")) + " "
+        // Text-carrying commands keep their exact wording; never reinterpret them.
+        val lead = t.trim().split(' ').firstOrNull()
+        if (lead in setOf("type", "write", "search", "google", "find", "click", "tap", "press")) return null
+        if (t.startsWith(" go to ") || t.startsWith(" add task ") || t.startsWith(" remind ")) return null
         for (w in listOf("julie", "eyra", "nexus", "please", "zara", "plz")) t = t.replace(" $w ", " ")
         fun has(vararg w: String) = w.any { " $it " in t || t.contains(" $it ") }
         fun amount(): Float {
