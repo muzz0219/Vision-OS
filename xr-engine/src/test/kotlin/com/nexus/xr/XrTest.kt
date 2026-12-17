@@ -430,6 +430,29 @@ class XrTest {
         assertNull(c.parse("aaj mausam kaisa hai"))
     }
 
+    @Test fun closeAndSearchHoweverSaid() {
+        val c = VoiceCommands()
+        // Boss 17 Dec: "close this page" was refused as not built-in.
+        assertEquals(VoiceCommand.Do(Act.CLOSE_THIS), c.parse("Close this page"))
+        assertEquals(VoiceCommand.Do(Act.CLOSE_THIS), c.parse("ye page band kar do"))
+        assertEquals(VoiceCommand.Do(Act.CLOSE_THIS), c.parse("isko hatao"))
+        assertEquals(VoiceCommand.Do(Act.CLOSE_THIS), c.parse("band karo"))
+        assertEquals(VoiceCommand.CloseAll, c.parse("sab band karo"))
+        assertEquals(VoiceCommand.Do(Act.MINIMIZE), c.parse("window chhupa do"))
+        assertEquals(VoiceCommand.Do(Act.BACK), c.parse("peeche jao"))
+        assertEquals(VoiceCommand.Open(AppType.BROWSER), c.parse("browser kholo"))
+        assertEquals(VoiceCommand.Close(AppType.NOTES), c.parse("notes band karo"))
+        // Boss 17 Dec: "browser and search youtube" offered a phone app instead of searching.
+        assertEquals(VoiceCommand.Search("youtube"), c.parse("browser and search youtube"))
+        assertEquals(VoiceCommand.GoTo("youtube.com/results?search_query=lofi+music"),
+            c.parse("open youtube and search lofi music"))
+        assertEquals(VoiceCommand.GoTo("youtube.com/results?search_query=arijit+singh"),
+            c.parse("youtube par arijit singh search karo"))
+        assertEquals(VoiceCommand.Search("lofi"), c.parse("search lofi on google"))
+        assertEquals(VoiceCommand.Search("lofi music"), c.parse("lofi music search karo"))
+        assertEquals(VoiceCommand.GoTo("youtube.com"), c.parse("search youtube"))
+    }
+
     @Test fun destructiveCommandsNeedConfirmation() {
         val c = VoiceCommands()
         assertEquals(CommandResult.AskToConfirm(VoiceCommand.CloseAll), c.handle("close all", 0))

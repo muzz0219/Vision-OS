@@ -240,7 +240,7 @@
     <string name="cancelled">Cancelled</string>
     <string name="not_possible">✗ “%1$s” is not possible here. For typing, tap a text field first.</string>
     <string name="not_a_command">Not a command: “%1$s”</string>
-    <string name="no_ai_model">“%1$s” is not a built-in command. Add an AI model on the start screen to handle free requests.</string>
+    <string name="no_ai_model">Samajh nahi aaya: “%1$s”. Aise bolo — “close this page”, “browser kholo”, “youtube par gaana search karo”, “window thoda right karo”.</string>
     <string name="ai_thinking">AI is working on: %1$s</string>
     <string name="ai_timeout">The AI model did not answer in time</string>
     <string name="ai_nothing">The AI model gave no usable step</string>

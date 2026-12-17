@@ -3,8 +3,11 @@ package com.nexus.xr
 /** Actions without a parameter. [phrases] are the complete sentences that trigger them, English then Arabic. */
 enum class Act(val group: String, vararg val phrases: String) {
     // Windows
-    CLOSE_THIS("windows", "close this", "close window", "close this window", "اقفل دي", "اقفل النافذه", "اقفل الشباك"),
-    MINIMIZE("windows", "minimize", "minimize window", "hide window", "صغر النافذه خالص", "خبي النافذه"),
+    CLOSE_THIS("windows", "close this", "close window", "close this window", "close this page", "close page",
+        "close this tab", "close this screen", "close this app", "close it", "band karo", "ye band karo",
+        "isko band karo", "page band karo", "window band karo", "tab band karo", "hata do", "ye hata do",
+        "اقفل دي", "اقفل النافذه", "اقفل الشباك", "اقفل الصفحه"),
+    MINIMIZE("windows", "minimize", "minimize window", "hide window", "hide this", "chhupa do", "صغر النافذه خالص", "خبي النافذه"),
     RESTORE_ALL("windows", "restore all", "show all windows", "رجع الكل", "اظهر كل النوافذ"),
     BIGGER("windows", "bigger", "make it bigger", "enlarge", "كبر", "كبر النافذه"),
     SMALLER("windows", "smaller", "make it smaller", "shrink", "صغر", "صغر النافذه"),
@@ -197,6 +200,7 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
         fixed(exact)?.let { return it }
         val words = exact.split(' ').filter { it.isNotEmpty() && it !in FILLER }
         fixed(words.joinToString(" "))?.let { return it }
+        compoundSearch(exact)?.let { return it }
         appCommand(words)?.let { return it }
         natural(sentence)?.let { return it }
         return withText(original)
@@ -205,13 +209,58 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
     private fun fixed(text: String): VoiceCommand? =
         FIXED[text] ?: ACTS[text]?.let { VoiceCommand.Do(it) }
 
+    /**
+     * Compound spoken requests, understood offline however they are phrased:
+     * "browser and search youtube", "open youtube and search lofi", "search lofi on youtube",
+     * "youtube par lofi search karo", "lofi search karo". A search always wins over treating
+     * the site name as a phone app to open.
+     */
+    private fun compoundSearch(exact: String): VoiceCommand? {
+        val t = exact.removePrefix("julie ").removePrefix("please ")
+        fun youtube(query: String) =
+            if (query.isBlank()) VoiceCommand.GoTo("youtube.com")
+            else VoiceCommand.GoTo("youtube.com/results?search_query=" + query.replace(' ', '+'))
+        // "(open) youtube/browser/google (and/aur/phir) search (for) X"
+        Regex("""(?:open |kholo )?(youtube|browser|google)(?: kholo| open karo)? (?:and |aur |phir |then )?search (?:for |karo )?(.+)""")
+            .matchEntire(t)?.let { m ->
+                val query = m.groupValues[2].removeSuffix(" karo").trim()
+                return if (m.groupValues[1] == "youtube") youtube(query) else VoiceCommand.Search(query)
+            }
+        // "search (for) X on youtube/google/browser"
+        Regex("""search (?:for )?(.+) (?:on|par|pe) (youtube|google|browser)""").matchEntire(t)?.let { m ->
+            return if (m.groupValues[2] == "youtube") youtube(m.groupValues[1]) else VoiceCommand.Search(m.groupValues[1])
+        }
+        // "youtube par X search karo" / "google pe X dhundo"
+        Regex("""(youtube|google|browser) (?:par|pe|mein|me) (.+) (?:search karo|search|dhundo|dhundho|khojo)""")
+            .matchEntire(t)?.let { m ->
+                return if (m.groupValues[1] == "youtube") youtube(m.groupValues[2]) else VoiceCommand.Search(m.groupValues[2])
+            }
+        // "X search karo" / "X dhundo"
+        Regex("""(.+) (?:search karo|search kar do|dhundo|dhundho)""").matchEntire(t)?.let { m ->
+            val query = m.groupValues[1].removePrefix("julie ").trim()
+            if (query.isNotEmpty() && query !in setOf("ye", "isko", "this", "it")) return VoiceCommand.Search(query)
+        }
+        // Bare site names asked as a search/open: go straight there in the browser window.
+        if (t in setOf("search youtube", "open youtube", "youtube kholo", "youtube chalao")) return youtube("")
+        if (t in setOf("search google", "google kholo")) return VoiceCommand.GoTo("google.com")
+        return null
+    }
+
     private fun appCommand(words: List<String>): VoiceCommand? {
         if (words.size < 2 || words.size > 5) return null
-        val name = words.drop(1).joinToString(" ")
-        val app = NAMES.entries.firstOrNull { name in it.value }?.key ?: return null
-        return when (words.first()) {
-            in OPEN -> VoiceCommand.Open(app)
-            in CLOSE -> VoiceCommand.Close(app)
+        // Verb first ("open browser", "browser band karo" is verb last).
+        val firstName = words.drop(1).joinToString(" ")
+        NAMES.entries.firstOrNull { firstName in it.value }?.key?.let { app ->
+            when (words.first()) {
+                in OPEN -> return VoiceCommand.Open(app)
+                in CLOSE -> return VoiceCommand.Close(app)
+            }
+        }
+        val lastName = words.dropLast(1).joinToString(" ")
+        val app = NAMES.entries.firstOrNull { lastName in it.value }?.key ?: return null
+        return when (words.last()) {
+            in OPEN_LAST -> VoiceCommand.Open(app)
+            in CLOSE_LAST -> VoiceCommand.Close(app)
             else -> null
         }
     }
@@ -321,6 +370,22 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
                 has("julie") -> return VoiceCommand.Open(AppType.ASSISTANT)
             }
         }
+        // Close / hide / back, however it is said: "close this page", "ye band kar do",
+        // "isko hatao", "window chhupa do", "peeche jao".
+        val closing = has("close", "band", "hatao", "hata", "shut", "dismiss")
+        if (closing && has("all", "sab", "saari", "saare", "everything")) return VoiceCommand.CloseAll
+        if (closing && has("this", "it", "page", "window", "tab", "screen", "app", "ye", "isko", "ise", "wali", "wala"))
+            return VoiceCommand.Do(Act.CLOSE_THIS)
+        if (closing && t.trim().split(' ').size <= 3) return VoiceCommand.Do(Act.CLOSE_THIS)
+        if (has("minimize", "minimise", "chhupa", "chhupao", "hide") &&
+            has("this", "it", "window", "page", "ye", "isko")) return VoiceCommand.Do(Act.MINIMIZE)
+        if (has("go back", "peeche jao", "piche jao", "wapas jao", "back karo", "peeche karo"))
+            return VoiceCommand.Do(Act.BACK)
+        if (has("reload", "refresh", "dobara load", "phir se load")) return VoiceCommand.Do(Act.RELOAD)
+        if (has("pause", "roko", "rok do", "video roko", "gaana roko")) return VoiceCommand.Do(Act.PAUSE)
+        if (has("play karo", "chalao", "resume", "phir chalao", "video chalao")) return VoiceCommand.Do(Act.PLAY)
+        if (has("volume up", "awaaz badhao", "awaz badhao", "sound badhao", "louder")) return VoiceCommand.Do(Act.VOLUME_UP)
+        if (has("volume down", "awaaz kam", "awaz kam", "sound kam", "quieter")) return VoiceCommand.Do(Act.VOLUME_DOWN)
         if (has("screenshot", "screen shot", "photo lo", "photo kheecho")) return VoiceCommand.Photo
         if (has("arrange", "tidy", "organise", "organize", "saja", "sajao", "theek se rakho", "sahi se rakho", "line me lagao"))
             return VoiceCommand.Arrange
@@ -400,10 +465,13 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
 
         private fun set(vararg values: String) = values.map { normalize(it) }.toSet()
 
-        private val FILLER = set("please", "the", "app", "julie", "eyra", "nexus", "لو", "سمحت", "من", "فضلك", "تطبيق", "برنامج", "يا", "نكسس")
+        private val FILLER = set("please", "the", "app", "julie", "eyra", "nexus", "karo", "kar", "do", "na", "yaar", "لو", "سمحت", "من", "فضلك", "تطبيق", "برنامج", "يا", "نكسس")
         private val POLITE = set("please", "julie", "eyra", "nexus", "لو", "سمحت", "من", "فضلك", "يا", "نكسس")
-        private val OPEN = set("open", "show", "start", "launch", "افتح", "شغل", "اعرض", "وريني")
-        private val CLOSE = set("close", "hide", "اقفل", "قفل", "اغلق", "اخفي")
+        private val OPEN = set("open", "show", "start", "launch", "kholo", "khol", "chalao", "dikhao", "افتح", "شغل", "اعرض", "وريني")
+        private val CLOSE = set("close", "hide", "band", "hatao", "اقفل", "قفل", "اغلق", "اخفي")
+        /** Hinglish puts the verb last: "browser kholo", "notes band karo" (karo is filler-dropped). */
+        private val OPEN_LAST = set("kholo", "khol", "chalao", "dikhao", "lagao", "open")
+        private val CLOSE_LAST = set("band", "hatao", "close")
         private val CONFIRM = set("confirm", "yes confirm", "تأكيد", "أكد", "ايوه اكد", "نعم تأكيد")
         private val CANCEL = set("cancel", "no", "الغي", "الغاء", "لا")
 
