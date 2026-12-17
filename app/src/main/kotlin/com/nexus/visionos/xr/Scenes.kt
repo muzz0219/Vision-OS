@@ -8,18 +8,24 @@ import java.io.File
 
 /** Virtual places: real 360° panoramas (Poly Haven, CC0), a cinema hall, then the user's own photo. */
 object Places {
-    const val BUILT_IN = 7
+    const val BUILT_IN = 12
     const val PHOTO = BUILT_IN
-    /** Scene index -> bundled panorama asset; index 6 (cinema) is drawn, not photographed. */
+    /**
+     * Scene index -> bundled 4096x2048 panorama asset (Poly Haven CC0, from 8K originals).
+     * Day: sunset, lake, beach, forest, alps, venice. Night: night, lake night, moonlit, city.
+     * Index 11 (cinema) is drawn, not photographed.
+     */
     val PANORAMAS = mapOf(
         0 to "scenes/sunset.jpg", 1 to "scenes/night.jpg", 2 to "scenes/lake.jpg",
-        3 to "scenes/beach.jpg", 4 to "scenes/room.jpg", 5 to "scenes/forest.jpg"
+        3 to "scenes/beach.jpg", 4 to "scenes/room.jpg", 5 to "scenes/forest.jpg",
+        6 to "scenes/alps.jpg", 7 to "scenes/venice.jpg", 8 to "scenes/lake_night.jpg",
+        9 to "scenes/moonlit.jpg", 10 to "scenes/city_night.jpg"
     )
-    const val CINEMA = 6
+    const val CINEMA = 11
 
     fun loadBuiltIn(context: Context, scene: Int): Bitmap? =
         PANORAMAS[scene]?.let { runCatching { context.assets.open(it).use(BitmapFactory::decodeStream) }.getOrNull() }
-    private const val WIDTH = 2048
+    private const val WIDTH = 4096
 
     private fun file(context: Context) = File(context.filesDir, "panorama.jpg")
     fun hasPhoto(context: Context) = file(context).exists()

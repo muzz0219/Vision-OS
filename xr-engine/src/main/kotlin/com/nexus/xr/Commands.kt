@@ -379,7 +379,8 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
         /** Place names to scene index; must match Places.PANORAMAS / CINEMA in the app. */
         private val SCENES = listOf(
             "sunset" to 0, "night" to 1, "lake" to 2, "beach" to 3,
-            "room" to 4, "forest" to 5, "cinema" to 6, "jungle" to 5, "samundar" to 3
+            "room" to 4, "forest" to 5, "alps" to 6, "venice" to 7, "lake night" to 8,
+            "moonlit" to 9, "city night" to 10, "cinema" to 11, "jungle" to 5, "samundar" to 3
         )
 
         /** Lower case, no punctuation, and Arabic spelling variants folded together. */

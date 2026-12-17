@@ -49,6 +49,10 @@ object Shaders {
                 // Longitude and latitude of the direction pick the pixel of the 360° picture.
                 vec2 at = vec2(azimuth / 6.28318 + 0.5, 0.5 - asin(clamp(d.y, -1.0, 1.0)) / 3.14159);
                 sky = texture(uPhoto, at).rgb;
+                // Gentle presence grade: a touch more colour and depth, still the real place.
+                float lum = dot(sky, vec3(0.299, 0.587, 0.114));
+                sky = mix(vec3(lum), sky, 1.10);
+                sky = (sky - 0.5) * 1.04 + 0.5;
             } else if (uScene == 4) {
                 // A dark cinema hall: a faint screen ahead, rows of seats and aisle lights.
                 sky = mix(vec3(0.030, 0.022, 0.028), vec3(0.006, 0.005, 0.008), up);

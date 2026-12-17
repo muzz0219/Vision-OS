@@ -49,7 +49,7 @@ class XrSettings(context: Context) {
     /** 0 flat tint, 1 frosted, 2 frosted with colour fringes. */
     var quality by Number(1, 0..2)
     /** Virtual place; see [Places]. */
-    var scene by Number(0, 0..7)
+    var scene by Number(0, 0..12)
     var spatialSound by Bool(true)
     /** The user's voice shortcuts, one per line; empty until they save their own. */
     var routines by Text("")
