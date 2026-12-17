@@ -337,7 +337,7 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
      */
     private fun grammar(exact: String): VoiceCommand? {
         val tokens = exact.split(' ').filter { it.isNotEmpty() }
-        if (tokens.isEmpty() || tokens.first() in QUESTION_LEADS) return null
+        if (tokens.isEmpty() || tokens.any { it in QUESTION_LEADS }) return null
         val core = tokens.filter { it !in FILLER && it !in POLITE }
         if (core.isEmpty()) return null
         val joined = " " + core.joinToString(" ") + " "
