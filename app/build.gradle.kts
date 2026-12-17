@@ -6,11 +6,11 @@ plugins {
 }
 android {
     namespace = "com.nexus.visionos"
-    compileSdk = 34
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.nexus.visionos"
         minSdk = 29
-        targetSdk = 34
+        targetSdk = 36
         ndk {
             abiFilters += "arm64-v8a"
             // Only for emulator tests whose image cannot run ARM code; releases never set it.
