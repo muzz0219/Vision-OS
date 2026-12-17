@@ -246,7 +246,7 @@ class VoiceCommands(private val confirmWindowMs: Long = 20_000) {
             if (query.isNotEmpty() && query !in setOf("ye", "isko", "this", "it")) return VoiceCommand.Search(query)
         }
         // Bare site names asked as a search/open: go straight there in the browser window.
-        if (t in setOf("search youtube", "open youtube", "youtube kholo", "youtube chalao")) return youtube("")
+        if (t == "search youtube") return youtube("") // "open youtube" stays a phone-app request, confirmed by pinch
         if (t in setOf("search google", "google kholo")) return VoiceCommand.GoTo("google.com")
         return null
     }
